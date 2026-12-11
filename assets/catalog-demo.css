@@ -1,0 +1,3 @@
+#demo-listing > [hidden] { display: none !important; }
+#demo-empty { padding-block: 20px; }
+#catalog-results { scroll-margin-top: 85px; }

@@ -72,6 +72,347 @@
   letter-spacing: -0.02em;
 }
 
+.catalog-card-specs {
+  margin: 8px 14px 0;
+  color: var(--text-color);
+  font-size: 14px;
+  line-height: 1.25;
+}
+
+.catalog-card-specs__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  gap: 8px;
+  padding: 3px 0;
+  border-bottom: 1px dotted color-mix(in srgb, currentColor 26%, transparent);
+}
+
+.catalog-card-specs dt,
+.catalog-card-specs dd {
+  margin: 0;
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+
+.catalog-card-specs dt {
+  opacity: 0.72;
+}
+
+.catalog-card-specs dd {
+  text-align: right;
+}
+
+.catalog-list__card__info .catalog-card-specs {
+  margin: 0;
+}
+
+.catalog-list__card__info .catalog-card-specs__row {
+  padding: 5px 0;
+}
+
+@media (max-width: 767px) {
+  .catalog-card-specs {
+    margin-inline: 11px;
+  }
+}
+
+.catalog__item--order {
+  display: flex;
+}
+
+.catalog-order-card {
+  --order-card-bg: #1b1d21;
+  --order-card-text: #f8f8f8;
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--interactive-gold);
+  border-radius: 12px;
+  background: var(--order-card-bg);
+  color: var(--order-card-text);
+}
+
+.catalog-order-card__photo {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  aspect-ratio: 4 / 3;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.catalog-order-card__brand {
+  position: relative;
+  z-index: 0;
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  color: #eee3d7;
+}
+
+.catalog-order-card__brand::before {
+  /* Extend the slatted wall from the top strip of the showroom photo. */
+  position: absolute;
+  inset: 0 0 auto;
+  height: calc(12.5% + 2px);
+  background: url("../img/catalog/order-car-showroom.png") center top / 100% auto no-repeat;
+  transform: scaleY(8);
+  transform-origin: top;
+  content: "";
+}
+
+.catalog-order-card__wordmark,
+.catalog-order-card__club {
+  z-index: 2;
+}
+
+.catalog-order-card__wordmark {
+  display: block;
+  width: 58%;
+  aspect-ratio: 189 / 19;
+  background-color: currentColor;
+  mask: url("../img/logo-white.svg") center bottom / 100% auto no-repeat;
+}
+
+.catalog-order-card__club {
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  padding-left: 0.32em;
+  font-size: clamp(10px, 1.2vw, 15px);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.32em;
+}
+
+.catalog-order-card__club::before {
+  width: calc(100% + 12px);
+  height: 1px;
+  margin-left: -0.32em;
+  background-color: currentColor;
+  content: "";
+}
+
+.catalog-order-card__photo img {
+  position: relative;
+  z-index: 0;
+  display: block;
+  flex: 0 0 auto;
+  width: 100%;
+  height: auto;
+  mask-image: linear-gradient(180deg, transparent, #000 12px);
+}
+
+.catalog-order-card__photo::before,
+.catalog-order-card__photo::after {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  content: "";
+  pointer-events: none;
+}
+
+.catalog-order-card__photo::before {
+  background: var(--button-gold-gradient);
+  opacity: 0.28;
+  mix-blend-mode: color;
+}
+
+.catalog-order-card__photo::after {
+  background:
+    linear-gradient(180deg, rgb(15 16 19 / 55%), transparent 31%),
+    linear-gradient(0deg, var(--order-card-bg), transparent 19%);
+}
+
+.catalog-order-card__content {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  padding: 0 18px 16px;
+}
+
+.catalog-order-card__title {
+  margin: 0 0 5px;
+  color: inherit;
+  font-size: clamp(20px, 1.65vw, 25px);
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.catalog-order-card__description {
+  margin: 0 0 11px;
+  color: #ded8ce;
+  font-size: 15px;
+  line-height: 1.35;
+}
+
+.catalog-order-card__button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 44px;
+  margin-top: auto;
+  padding: 8px 14px;
+  border: 1px solid var(--button-gold-border);
+  border-radius: 5px;
+  color: var(--order-card-text);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.25;
+  text-align: center;
+  text-decoration: none;
+}
+
+.catalog-order-card__button span {
+  color: var(--interactive-gold);
+  font-size: 21px;
+  line-height: 1;
+}
+
+.catalog-order-card__button:hover,
+.catalog-order-card__button:focus-visible {
+  background-color: var(--interactive-gold-faint);
+  color: var(--interactive-gold);
+}
+
+.catalog-order-card__button:focus-visible {
+  outline: 2px solid var(--interactive-gold);
+  outline-offset: 3px;
+}
+
+@media (min-width: 768px) {
+  .catalog-list .catalog-order-card {
+    flex-direction: row;
+  }
+
+  .catalog-list .catalog-order-card__photo {
+    flex: 0 0 34%;
+    max-width: 360px;
+  }
+
+  .catalog-list .catalog-order-card__photo::after {
+    background:
+      linear-gradient(180deg, rgb(15 16 19 / 55%), transparent 31%),
+      linear-gradient(270deg, var(--order-card-bg), transparent 12%);
+  }
+
+  .catalog-list .catalog-order-card__content {
+    justify-content: center;
+    padding: 24px clamp(20px, 3vw, 48px);
+  }
+
+  .catalog-list .catalog-order-card__button {
+    width: 100%;
+    max-width: 320px;
+    margin-top: 8px;
+  }
+}
+
+@property --catalog-order-frame-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .catalog-order-card::after {
+    position: absolute;
+    z-index: 3;
+    inset: 0;
+    padding: 2px;
+    border-radius: 11px;
+    background: conic-gradient(
+      from var(--catalog-order-frame-angle),
+      transparent 0deg 255deg,
+      rgb(219 170 95 / 65%) 305deg,
+      #fff0cb 334deg,
+      var(--interactive-gold) 342deg,
+      transparent 357deg
+    );
+    mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    mask-composite: exclude;
+    opacity: 0;
+    pointer-events: none;
+    content: "";
+  }
+
+  .catalog-order-card__shine {
+    position: absolute;
+    z-index: 1;
+    inset: auto 0 0;
+    aspect-ratio: 754 / 368;
+    /* Follow the silhouette in order-car-showroom.png. */
+    clip-path: polygon(
+      0 63%, 5% 59%, 9% 44%, 13% 35%, 19% 28%, 31% 21%,
+      42% 13%, 53% 8%, 64% 8%, 73% 11%, 84% 20%, 92% 26%,
+      95% 35%, 97% 51%, 100% 59%, 100% 65%, 86% 69%, 66% 71%,
+      43% 74%, 19% 74%, 0 68%
+    );
+    mix-blend-mode: screen;
+    pointer-events: none;
+  }
+
+  .catalog-order-card__shine::before {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      112deg,
+      transparent 30%,
+      rgb(219 170 95 / 12%) 41%,
+      rgb(255 230 176 / 38%) 50%,
+      rgb(219 170 95 / 12%) 56%,
+      transparent 68%
+    );
+    opacity: 0;
+    content: "";
+  }
+
+  .catalog-order-card:hover::after {
+    animation: catalog-order-frame-shine 680ms ease-out;
+  }
+
+  .catalog-order-card:hover .catalog-order-card__shine::before {
+    animation: catalog-order-car-shine 540ms ease-out 65ms;
+  }
+}
+
+@keyframes catalog-order-frame-shine {
+  0% {
+    --catalog-order-frame-angle: -35deg;
+    opacity: 0;
+  }
+  15%, 72% {
+    opacity: 1;
+  }
+  100% {
+    --catalog-order-frame-angle: 325deg;
+    opacity: 0;
+  }
+}
+
+@keyframes catalog-order-car-shine {
+  0% {
+    transform: translateX(-82%);
+    opacity: 0;
+  }
+  18%, 72% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(82%);
+    opacity: 0;
+  }
+}
+
 .catalog__card__slide-photo {
   position: relative;
   display: block;

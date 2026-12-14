@@ -493,59 +493,36 @@ sliderСatalog__card.forEach(sliderСatalog__card => {
 
 
 
-const demoItems = Array.from(document.querySelectorAll('[data-demo-filters]'), (node) => ({
-    node, ...JSON.parse(node.dataset.demoFilters)
-}));
-const demoListing = document.getElementById('demo-listing');
-const demoRequestCard = Array.from(demoListing.children).find((card) =>
-    card.classList.contains('catalog__item') && !card.hasAttribute('data-demo-filters')
-);
-const demoEmpty = document.getElementById('demo-empty');
-
-function applyDemoFilter(form) {
-    const choices = Array.from(form.querySelectorAll('ul[data-mini]:not([data-year-property])'), (list) => ({
-        code: list.dataset.mini,
-        selected: Array.from(list.querySelectorAll('input[name]:checked'), (input) => input.name)
-    })).filter(({ selected }) => selected.length > 0);
-    const ranges = Array.from(form.querySelectorAll('input[type="text"][data-mini], ul[data-year-property]'), (field) => {
-        const input = field.matches('input') ? field : field.querySelector('input:checked');
-        const text = input?.value.trim().replace(/[\s\u00a0\u202f]+/g, '').replace(',', '.');
-        const value = Number(text);
-        const [code, direction] = field.dataset.mini.match(/^(.*)_(FIRST|LAST)$/).slice(1);
-        return { code, direction, value: text && Number.isFinite(value) ? value : null };
-    }).filter(({ value }) => value !== null);
-
-    let visibleCount = 0;
-    for (const item of demoItems) {
-        const matchesChoices = choices.every(({ code, selected }) =>
-            selected.some((value) => item.choices[code]?.includes(value))
-        );
-        const matchesRanges = ranges.every(({ code, direction, value }) =>
-            Number.isFinite(item.numeric[code]) &&
-            (direction === 'FIRST' ? item.numeric[code] >= value : item.numeric[code] <= value)
-        );
-        const show = matchesChoices && matchesRanges;
-        item.node.hidden = !show;
-        if (show) {
-            visibleCount++;
-            item.node.querySelector('.swiper')?.swiper?.update();
+const demoMenuButton = document.querySelector('.js--mobilemenu-btn');
+const demoMenu = document.querySelector('.js--mobilemenu');
+if (demoMenuButton && demoMenu) {
+    demoMenu.id = 'demo-mobile-menu';
+    demoMenuButton.setAttribute('aria-label', 'Меню');
+    demoMenuButton.setAttribute('aria-controls', demoMenu.id);
+    const setMenuOpen = (open) => {
+        demoMenuButton.setAttribute('aria-expanded', String(open));
+        demoMenuButton.classList.toggle('active', open);
+        demoMenu.classList.toggle('mobilemenu__opened', open);
+        demoMenuButton.closest('.header')?.classList.toggle('header__openmobmenu', open);
+        document.body.classList.toggle('no-scroll', open);
+    };
+    setMenuOpen(false);
+    demoMenuButton.addEventListener('click', () => setMenuOpen(demoMenuButton.getAttribute('aria-expanded') !== 'true'));
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && demoMenuButton.getAttribute('aria-expanded') === 'true') {
+            setMenuOpen(false);
+            demoMenuButton.focus();
         }
-    }
-
-    if (demoRequestCard) demoRequestCard.hidden = visibleCount === 0;
-    demoEmpty.hidden = visibleCount > 0;
+    });
 }
 
 document.addEventListener('click', (event) => {
     if (event.target.closest('a[href="#"]')) event.preventDefault();
 });
-
 document.addEventListener('submit', (event) => event.preventDefault());
-
 for (const form of document.querySelectorAll('form:not(.smartfilter)')) {
     for (const control of form.elements) control.disabled = true;
 }
-
 
 const mobileCatalogFilter = window.matchMedia('(max-width: 991px)');
 
@@ -940,18 +917,142 @@ document.querySelectorAll(':is(.catalog-filter-primary, .catalog-filter-more__fi
 });
 
 
-document.querySelectorAll('[data-catalog-filter-toggle]').forEach((toggle) => {
-    const form = toggle.closest('.smartfilter');
+
+const demoForm = document.querySelector('.smartfilter');
+const demoProducts = Array.from(document.querySelectorAll('[data-demo-filters]'), (card) => ({
+    id: card.dataset.demoProduct,
+    ...JSON.parse(card.dataset.demoFilters)
+}));
+const demoViews = Array.from(document.querySelectorAll('[data-demo-view]'), (view) => ({
+    view,
+    products: Array.from(view.querySelectorAll('[data-demo-product]')),
+    orderCards: Array.from(view.querySelectorAll('[data-demo-order-card]'))
+}));
+const demoEmpty = document.getElementById('demo-empty');
+const demoApply = demoForm.querySelector('#view_butn');
+const demoApplyLabel = demoApply.textContent.trim();
+const demoNumberFormat = new Intl.NumberFormat('ru-RU');
+
+function demoMatches() {
+    const choices = Array.from(demoForm.querySelectorAll('ul[data-mini]:not([data-year-property])'), (list) => ({
+        code: list.dataset.mini,
+        selected: Array.from(list.querySelectorAll('input[name]:checked'), (input) => input.name)
+    })).filter(({ selected }) => selected.length > 0);
+    const ranges = Array.from(demoForm.querySelectorAll('input[type="text"][data-mini], ul[data-year-property]'), (field) => {
+        const input = field.matches('input') ? field : field.querySelector('input:checked');
+        const text = input?.value.trim().replace(/[\s\u00a0\u202f]+/g, '').replace(',', '.');
+        const value = Number(text);
+        const [code, direction] = field.dataset.mini.match(/^(.*)_(FIRST|LAST)$/).slice(1);
+        return { code, direction, value: text && Number.isFinite(value) ? value : null };
+    }).filter(({ value }) => value !== null);
+    const ids = new Set(demoProducts.filter((product) => (
+        (!product.supplemental || choices.some(({ code, selected }) =>
+            (code === 'U_MARKA' || code === 'U_MODEL')
+            && selected.some((value) => product.choices[code]?.includes(value))
+        ))
+        && choices.every(({ code, selected }) => selected.some((value) => product.choices[code]?.includes(value)))
+        && ranges.every(({ code, direction, value }) =>
+            Number.isFinite(product.numeric[code])
+            && (direction === 'FIRST' ? product.numeric[code] >= value : product.numeric[code] <= value)
+        )
+    )).map(({ id }) => id));
+    return { ids, active: choices.length > 0 || ranges.length > 0 };
+}
+
+function updateDemoCount({ids, active} = demoMatches()) {
+    demoApply.textContent = active ? demoApplyLabel + ' ' + demoNumberFormat.format(ids.size) + ' авто' : demoApplyLabel;
+}
+
+function applyDemoFilter() {
+    const matches = demoMatches();
+    updateDemoCount(matches);
+    for (const {view, products, orderCards} of demoViews) {
+        const visible = [];
+        for (const card of products) {
+            card.hidden = !matches.ids.has(card.dataset.demoProduct);
+            if (!card.hidden) visible.push(card);
+        }
+        view.prepend(orderCards[0]);
+        orderCards[0].hidden = visible.length === 0;
+        for (const [index, card] of orderCards.entries()) {
+            if (index === 0) continue;
+            const preceding = visible[index * 7 - 1];
+            card.hidden = !preceding;
+            if (preceding) preceding.after(card);
+        }
+        if (!view.hidden) {
+            visible.forEach((card) => card.querySelector('.swiper')?.swiper?.update());
+        }
+    }
+    demoEmpty.hidden = matches.ids.size > 0;
+}
+
+demoForm.addEventListener('input', () => updateDemoCount());
+demoForm.addEventListener('change', () => updateDemoCount());
+demoForm.addEventListener('click', (event) => {
+    if (event.target.closest('.js--select-clear, .js--select-clearinput')) updateDemoCount();
+});
+
+demoApply.addEventListener('click', (event) => {
+    event.preventDefault();
+    applyDemoFilter();
+    requestAnimationFrame(() => document.getElementById('catalog-results')?.scrollIntoView());
+});
+demoForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+    demoApply.click();
+});
+
+demoForm.querySelector('#del_filter').addEventListener('click', () => {
+    demoForm.reset();
+    demoForm.querySelectorAll('[data-role$="-filter-search"]').forEach((input) => {
+        input.dispatchEvent(new Event('input'));
+    });
+    demoForm.querySelectorAll('.js--select').forEach((item) => {
+        const master = item.querySelector('.js--checks-group-master');
+        if (master) {
+            master.checked = false;
+            master.indeterminate = false;
+            master.classList.remove('check-hulf');
+        }
+        item.classList.remove('active');
+        item.querySelector('input[name]')?.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    demoForm.querySelectorAll('input[type="text"][data-mini]').forEach((input) => {
+        input.classList.remove('inputfull');
+    });
+    textMultiple();
+    applyDemoFilter();
+    demoForm.dispatchEvent(new CustomEvent('catalog-filter-updated'));
+});
+
+const demoViewButtons = Array.from(document.querySelectorAll('[data-demo-view-button]'));
+for (const button of demoViewButtons) {
+    button.addEventListener('click', () => {
+        for (const {view} of demoViews) {
+            view.hidden = view.dataset.demoView !== button.dataset.demoViewButton;
+            if (!view.hidden) view.querySelectorAll('.swiper').forEach((slider) => slider.swiper?.update());
+        }
+        for (const item of demoViewButtons) {
+            const active = item === button;
+            item.classList.toggle('active', active);
+            item.setAttribute('aria-pressed', String(active));
+        }
+    });
+}
+updateDemoCount();
+
+if (demoForm) {
+    const form = demoForm;
+    const numericInputs = form.querySelectorAll('input[type="text"][data-mini]');
+    let panel, closePanel;
+    const toggle = form.querySelector('[data-catalog-filter-toggle]');
+    if (!toggle) return;
     const fields = document.getElementById(toggle.getAttribute('aria-controls'));
     if (!fields) return;
-
     const primary = form.querySelector('.catalog-filter-primary');
     const footer = toggle.closest('.form__foot');
-    const apply = form.querySelector('#view_butn');
-    const results = document.getElementById('catalog-results');
-    const numericInputs = form.querySelectorAll('input[type="text"][data-mini]');
-    let panel;
-    let closePanel;
+
     const updateLayout = () => {
         if (!mobileCatalogFilter.matches) {
             closePanel?.();
@@ -1038,41 +1139,7 @@ document.querySelectorAll('[data-catalog-filter-toggle]').forEach((toggle) => {
         mobileCatalogFilter.addEventListener('change', updateLayout);
         updateLayout();
     }
-
-    apply.addEventListener('click', (event) => {
-        event.preventDefault();
-        closePanel?.();
-        applyDemoFilter(form);
-        results?.scrollIntoView();
-    });
-
-    form.addEventListener('submit', (event) => {
-        event.preventDefault();
-        apply.click();
-    });
-
-    form.querySelector('#del_filter').addEventListener('click', () => {
-        form.reset();
-        form.querySelectorAll('[data-role$="-filter-search"]').forEach((input) => {
-            input.dispatchEvent(new Event('input'));
-        });
-        form.querySelectorAll('.js--select').forEach((item) => {
-            const master = item.querySelector('.js--checks-group-master');
-            if (master) {
-                master.checked = false;
-                master.indeterminate = false;
-                master.classList.remove('check-hulf');
-            }
-            item.classList.remove('active');
-            item.querySelector('input[name]')?.dispatchEvent(new Event('change', { bubbles: true }));
-        });
-        form.querySelectorAll('input[type="text"][data-mini]').forEach((input) => {
-            input.classList.remove('inputfull');
-        });
-        textMultiple();
-        applyDemoFilter(form);
-        form.dispatchEvent(new CustomEvent('catalog-filter-updated'));
-    });
-});
+    form.querySelector('#view_butn').addEventListener('click', () => closePanel?.());
+}
 
 });

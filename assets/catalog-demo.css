@@ -1,3 +1,4 @@
-#demo-listing > [hidden] { display: none !important; }
+[data-demo-view][hidden], [data-demo-product][hidden], [data-demo-order-card][hidden], #demo-empty[hidden] { display: none !important; }
 #demo-empty { padding-block: 20px; }
 #catalog-results { scroll-margin-top: 85px; }
+.header__menu__item:focus-within .header__menu__sub { display: block; }

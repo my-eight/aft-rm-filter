@@ -640,30 +640,9 @@ function prepareCatalogColorOptions(rows) {
         const position = order.indexOf(name);
 
         if (swatch) {
-            const configuredColor = swatch.style.backgroundColor;
-            if (configuredColor) swatch.style.setProperty('--catalog-option-color', configuredColor);
-            const rgb = getComputedStyle(swatch).backgroundColor.match(/^rgb\(([\d.]+),\s*([\d.]+),\s*([\d.]+)\)$/);
-            let tone = tones.get(name);
-
-            if (!tone && rgb) {
-                const channels = rgb.slice(1).map(Number);
-                const min = Math.min(...channels);
-                const max = Math.max(...channels);
-                const midpoint = (min + max) / 2;
-                const saturation = 1 - 0.42 * (max - min) / 255;
-                tone = channels.map((channel) => Math.round(midpoint + (channel - midpoint) * saturation));
-            }
-
-            if (tone) {
-                swatch.style.setProperty('--catalog-option-color', 'rgb(' + tone.join(', ') + ')');
-                const [red, green, blue] = tone.map((value) => {
-                    const channel = value / 255;
-                    return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
-                });
-                const luminance = 0.2126 * red + 0.7152 * green + 0.0722 * blue;
-                swatch.style.setProperty('--catalog-option-ink', luminance > 0.179 ? '#000' : '#fff');
-                swatch.style.setProperty('--catalog-option-label-bg', 'transparent');
-            }
+            const tone = tones.get(name);
+            const color = tone ? 'rgb(' + tone.join(', ') + ')' : swatch.style.backgroundColor;
+            if (color) swatch.style.setProperty('--catalog-option-color', color);
         }
 
         return { row, rank: position === -1 ? order.length : position };
@@ -1051,11 +1030,13 @@ if (demoForm) {
     const fields = document.getElementById(toggle.getAttribute('aria-controls'));
     if (!fields) return;
     const primary = form.querySelector('.catalog-filter-primary');
+    const colorField = fields.querySelector('[data-catalog-quick-color]');
     const footer = toggle.closest('.form__foot');
 
     const updateLayout = () => {
         if (!mobileCatalogFilter.matches) {
             closePanel?.();
+            if (colorField && colorField.parentElement !== fields) fields.prepend(colorField);
             form.classList.remove('has-mobile-catalog-filter');
             numericInputs.forEach((input) => input.removeAttribute('inputmode'));
             toggle.removeAttribute('aria-haspopup');
@@ -1063,11 +1044,12 @@ if (demoForm) {
             return;
         }
 
+        if (colorField && colorField.parentElement !== primary) primary.append(colorField);
         fields.hidden = !panel?.open;
         toggle.setAttribute('aria-expanded', String(!fields.hidden));
         form.classList.add('has-mobile-catalog-filter');
         numericInputs.forEach((input) => {
-            input.inputMode = primary.contains(input) ? 'numeric' : 'decimal';
+            input.inputMode = input.closest('.catalog-filter-price') ? 'numeric' : 'decimal';
         });
         toggle.setAttribute('aria-haspopup', 'dialog');
         if (panel) toggle.setAttribute('aria-controls', panel.id);

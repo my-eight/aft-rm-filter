@@ -101,7 +101,6 @@ body.bx-theme-yellow .catalog-block-header{border-color:#f4b236;}
     min-width: 0;
 }
 
-.catalog-filter-primary > .catalog-filter-price,
 .catalog-filter-actions > .bx-filter-popup-result {
     grid-column: 1 / -1;
 }
@@ -116,7 +115,6 @@ body.bx-theme-yellow .catalog-block-header{border-color:#f4b236;}
         grid-template-columns: repeat(3, minmax(0, 1fr));
     }
 
-    .catalog-filter-primary > .catalog-filter-price,
     .catalog-filter-actions > .bx-filter-popup-result {
         grid-column: 3;
     }
@@ -459,25 +457,32 @@ html.catalog-picker-open {
 .catalog-picker--color .form__check__color > span {
     display: flex;
     align-items: center;
-    justify-content: space-between;
     gap: 12px;
     width: 100%;
     height: auto;
-    min-height: 60px;
-    padding: 8px 12px;
+    min-height: 56px;
+    padding: 6px 12px 6px 8px;
     border: 1px solid var(--cl-greylignt);
     border-radius: 6px;
-    background-color: var(--catalog-option-color, var(--cl-bgcard)) !important;
+    background-color: var(--cl-bgcard) !important;
     box-shadow: none;
+}
+
+.catalog-picker--color .form__check__color > span::before {
+    content: "";
+    flex: none;
+    width: 42px;
+    height: 42px;
+    border: 1px solid var(--cl-greylignt);
+    border-radius: 50%;
+    background-color: var(--catalog-option-color, var(--cl-bgcard));
 }
 
 .catalog-picker--color .form__check__color b {
     display: block !important;
-    max-width: 62%;
-    padding: 2px 4px;
-    border-radius: 4px;
-    background-color: var(--catalog-option-label-bg, var(--cl-white2));
-    color: var(--catalog-option-ink, var(--cl-dark));
+    flex: 1;
+    min-width: 0;
+    color: var(--cl-dark);
     font-size: 15px;
     font-weight: 500;
     line-height: 1.25;
@@ -607,10 +612,6 @@ html.catalog-filter-panel-open {
     .has-mobile-catalog-filter > .form__foot .catalog-filter-action {
         width: 100%;
         justify-content: flex-start;
-    }
-
-    .has-mobile-catalog-filter > .form__foot .catalog-filter-more__toggle {
-        margin-inline-start: -1px; /* Match the shared border between the two price inputs. */
     }
 
     .has-mobile-catalog-filter #del_filter {
@@ -750,21 +751,13 @@ html.catalog-filter-panel-open {
 }
 
 @media (min-width: 640px) and (max-width: 991px) {
-    .catalog-filter-panel .catalog-filter-primary {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-
-    .catalog-filter-panel .catalog-filter-primary > .catalog-filter-price {
-        grid-column: 3;
-    }
-
     .catalog-filter-panel .catalog-filter-more__fields {
         grid-template-columns: repeat(2, minmax(0, 1fr));
         align-items: start;
     }
 }
 
-.catalog-filter-primary .form__place__input {
+.catalog-filter-price .form__place__input {
     height: 48px;
     padding-top: 10px;
     padding-bottom: 10px;
